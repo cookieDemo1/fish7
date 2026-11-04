@@ -76,7 +76,11 @@
 
   const getStreamUrl = () => {
     const stream = playList.value[activeStreamIndex.value]
-    return stream?.url || ''
+    if (!stream?.url) return ''
+    // 与小程序端保持一致：wss:// 转成 https:// 用 HTTP-FLV 播放。
+    // 原因：1) 流媒体按需拉流由 http-flv 请求触发，wss 会话不触发，会出现 wss 收不到数据的情况；
+    //      2) http-flv 比 websocket 更稳定
+    return stream.url.replace(/^wss/, 'https')
   }
 
   // jessibuca 会直接操作 container 的 DOM，不能直接传 Vue 管理的节点，
