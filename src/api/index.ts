@@ -73,6 +73,16 @@ export const requestApi = {
   always: {
     url: () => `/api/red/onoff`,
     methods: [GET, POST]
+  },
+  // 摄像头视频流列表
+  cameraPlayList: {
+    url: () => `/api/red/carme_play_list`,
+    methods: [GET]
+  },
+  // 摄像头云台控制
+  cameraControl: {
+    url: ({ mainId, type }) => `/api/red/carme_control?mainId=${mainId}&type=${type}`,
+    methods: [POST]
   }
   // taskList: {
   //   url: () => '/api/red/auto/tasks',
