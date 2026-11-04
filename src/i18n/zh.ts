@@ -1,6 +1,7 @@
 const zh = {
   'Smart Fish Farming': '智慧养鱼',
   Home: '首页',
+  Video: '视频',
   Automation: '自动化',
   'Mini Program': '小程序',
   'Dissolved oxygen': '溶解氧',

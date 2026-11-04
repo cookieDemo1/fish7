@@ -6,11 +6,11 @@
       <span class="nav-text">{{ $t('Smart Fish Farming') }}</span>
     </div>
     <div class="header">
-      <!-- 21 寸空间充足，路由全部显示 -->
+      <!-- 21 寸：首页/数据/视频直接显示，其余放入更多下拉 -->
       <template v-if="route.meta.menu">
         <ul class="nav">
           <li
-            v-for="item in routes"
+            v-for="item in firstRoutes"
             :key="item.path"
             class="nav-item"
             :class="{ active: item.path === activeRoute }"
@@ -23,6 +23,13 @@
 
             <span>{{ $t(item.meta.title as string) }}</span>
           </li>
+
+          <template v-if="secondRoutes.length > 0">
+            <li class="nav-item more" :class="{ active: moreActive }" @click="handleMore">
+              <img class="route-icon" :src="moreActive ? activeMoreIcon : normalMoreIcon" />
+              <span>{{ $t('More') }}</span>
+            </li>
+          </template>
         </ul>
       </template>
       <!-- 其他页面显示返回 -->
@@ -63,6 +70,31 @@
     </div>
   </header>
 
+  <teleport to="body">
+    <ul v-if="actions.showMore" class="sub-nav">
+      <li
+        v-for="item in secondRoutes"
+        :key="item.path"
+        class="sub-nav-item"
+        :class="{ active: item.path === activeRoute }"
+        @click="handleSceondRoute(item.path)"
+      >
+        <img
+          class="route-icon"
+          :src="item.path === activeRoute ? (item.meta.active as string) : (item.meta.normal as string)"
+        />
+        <span class="sub-nav-title">{{ $t(item.meta.title as string) }}</span>
+
+        <img
+          v-if="item.path === activeRoute"
+          src="@/assets/xuanzh_icon@2x.png"
+          class="active-icon"
+          alt=""
+        />
+      </li>
+    </ul>
+  </teleport>
+
   <modal-code v-model="actions.showCode" @callback="actions.showCode = false"></modal-code>
 </template>
 
@@ -73,11 +105,16 @@
   import normalMiniIcon from '@/assets/button_xiaocx_nor@2x.png'
   import activeMiniIcon from '@/assets/button_xiaocx_click@2x.png'
 
+  import normalMoreIcon from '@/assets/button_more_nor@2x.png'
+  import activeMoreIcon from '@/assets/button_more_click@2x.png'
+
   import zhIcon from '@/assets/zh@2x.png'
   import enIcon from '@/assets/en@2x.png'
   import { asyncRoutes } from '@/config/router.config'
 
   const LANG = import.meta.env.VITE_APP_LANG as string
+
+  const moreActive = ref(false)
 
   const { lang, setLang, isZh } = use.useLang()
 
@@ -88,7 +125,11 @@
   const { radom, setRadom } = store.useRefreshStore()
   const routes = [...asyncRoutes[0].children].filter((item) => item.meta.menu)
 
-  const { actions } = use.useActions(['code'])
+  // 首页、数据、视频直接显示，其余放入更多
+  const firstRoutes = routes.slice(0, 3)
+  const secondRoutes = routes.slice(3)
+
+  const { actions } = use.useActions(['code', 'more'])
 
   const activeRoute = ref('')
   const route = useRoute()
@@ -101,6 +142,7 @@
     () => {
       activeRoute.value = route.path
       text.value = (route.meta.text as string) || ''
+      moreActive.value = secondRoutes.findIndex((item) => item.path === route.path) > -1
     },
     {
       immediate: true
@@ -155,6 +197,32 @@
   const handleInnerCode = () => {
     actions.handleCode()
   }
+
+  const handleSceondRoute = (path) => {
+    router.push(path)
+    actions.showMore = false
+  }
+
+  const handleMore = (e) => {
+    e.stopPropagation()
+    e.stopImmediatePropagation()
+    actions.showMore = true
+  }
+
+  const globalClick = (event) => {
+    if (actions.showMore === true) {
+      actions.showMore = false
+    }
+  }
+
+  // 路由弹出框点击其他的时候，关闭路由弹出框
+  onMounted(() => {
+    document.getElementById('app').addEventListener('click', globalClick)
+  })
+
+  onUnmounted(() => {
+    document.getElementById('app').removeEventListener('click', globalClick)
+  })
 </script>
 
 <style lang="less" scoped>
@@ -254,6 +322,52 @@
           font-size: 24px;
           margin-left: 10px;
         }
+      }
+    }
+  }
+
+  .sub-nav {
+    position: absolute;
+    top: 101px;
+    left: 524px;
+    width: 460px;
+    max-height: 480px;
+    background-color: #353e51;
+    border-radius: 8px;
+    overflow: auto;
+
+    .sub-nav-item {
+      height: 100px;
+      padding: 24px 32px;
+      position: relative;
+
+      display: flex;
+      align-items: center;
+      font-size: 24px;
+      .route-icon {
+        width: 56px;
+        height: 56px;
+        margin-right: 12px;
+      }
+
+      .sub-nav-title {
+        padding-right: 64px;
+        word-wrap: break-word;
+        word-break: break-all; /* 任意字符处换行，包括单词中间 */
+        white-space: normal; /* 默认值，按单词换行 */
+      }
+
+      &.active {
+        color: #00e4f8;
+      }
+
+      .active-icon {
+        position: absolute;
+        top: 50%;
+        right: 32px;
+        transform: translateY(-50%);
+        width: 30px;
+        height: 30px;
       }
     }
   }

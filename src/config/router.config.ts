@@ -11,6 +11,8 @@ const Inch10Home = () => import('@/views/home/Inch10Index.vue')
 
 const Data = () => import('@/views/data/index.vue')
 
+const Video = () => import('@/views/video/index.vue')
+
 // const Automatic = () => import('@/views/automatic/index.vue')
 
 const AutoPage = () => import('@/views/auto/index.vue')
@@ -37,6 +39,8 @@ import autoNormal from '@/assets/button_auto_nor@2x.png'
 import autoActive from '@/assets/button_auto_click@2x.png'
 import alwaysNormal from '@/assets/button_changkaicb_nor@2x.png'
 import alwaysActive from '@/assets/button_changkaicb_click@2x.png'
+import videoNormal from '@/assets/video/button_ship_nor@2x.png'
+import videoActive from '@/assets/video/button_ship_click@2x.png'
 
 const RouteView = {
   name: 'route-view',
@@ -83,6 +87,17 @@ const fish10Router: Array<RouteRecordRaw> = [
           menu: true
         },
         component: Data
+      },
+      {
+        path: '/video',
+        name: 'video',
+        meta: {
+          title: 'Video',
+          normal: videoNormal,
+          active: videoActive,
+          menu: true
+        },
+        component: Video
       },
       {
         path: '/automation',

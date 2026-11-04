@@ -1,6 +1,7 @@
 const en = {
   'Smart Fish Farming': 'Smart Fish Farming',
   Home: 'Home',
+  Video: 'Video',
   Automation: 'Automation',
   'Mini Program': 'MiniProgram',
   'Dissolved oxygen': 'Dissolved oxygen',

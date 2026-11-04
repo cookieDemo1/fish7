@@ -41,6 +41,12 @@
       </template>
       <!-- 右侧的全屏和中英文切换按钮 -->
       <div class="info">
+        <ul class="nav" style="margin-right: 16px">
+          <li class="nav-item" :class="{ active: actions.showCode }" @click="handleInnerCode()">
+            <img class="route-icon" :src="actions.showCode ? activeMiniIcon : normalMiniIcon" />
+            <span>{{ $t('Mini Program') }}</span>
+          </li>
+        </ul>
         <div ref="timeRef" class="time"></div>
         <span class="icon-wrap" @click="onLang">
           <img
@@ -86,16 +92,6 @@
           alt=""
         />
       </li>
-      <li class="sub-nav-item" :class="{ active: actions.showCode }" @click="handleInnerCode()">
-        <img class="route-icon" :src="actions.showCode ? activeMiniIcon : normalMiniIcon" />
-        <span>{{ $t('Mini Program') }}</span>
-        <img
-          v-if="actions.showCode"
-          src="@/assets/xuanzh_icon@2x.png"
-          class="active-icon"
-          alt=""
-        />
-      </li>
     </ul>
   </teleport>
 
@@ -127,8 +123,8 @@
   const { radom, setRadom } = store.useRefreshStore()
   const routes = [...asyncRoutes[0].children].filter((item) => item.meta.menu)
 
-  const firstRoutes = routes.slice(0, 2)
-  const secondRoutes = routes.slice(2)
+  const firstRoutes = routes.slice(0, 3)
+  const secondRoutes = routes.slice(3)
 
   const moreActive = ref(false)
 
@@ -198,7 +194,6 @@
   }
 
   const handleInnerCode = () => {
-    actions.showMore = false
     actions.handleCode()
   }
 
@@ -337,7 +332,7 @@
   .sub-nav {
     position: absolute;
     top: 73px;
-    left: 262px;
+    left: 374px;
     width: 346px;
     max-height: 360px;
     background-color: #353e51;
