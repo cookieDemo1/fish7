@@ -4,7 +4,12 @@
 
     <div class="icon">
       <template v-if="!loading">
-        <img :src="imgMap[item.icon_type][item.status]" class="status-icon" alt="" />
+        <img
+          v-if="imgMap[item.icon_type]?.[item.status]"
+          :src="imgMap[item.icon_type]?.[item.status]"
+          class="status-icon"
+          alt=""
+        />
       </template>
       <template v-else>
         <div :class="{ 'loading-icon': true, 'loading-on': item.status == 1 }">

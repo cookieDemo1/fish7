@@ -14,10 +14,8 @@
         </li>
       </ul>
 
-      <!-- 摄像头视频播放器 -->
-      <video ref="videoRef" class="video-player"></video>
-
-      <div v-if="playError" class="video-error">{{ $t('Play failed') }}</div>
+      <!-- jessibuca 播放器挂载点（内部播放器 DOM 由本组件手动管理，避免影响 Vue 节点树） -->
+      <div ref="playerRef" class="video-player"></div>
 
       <!-- 全屏按钮 -->
       <span class="fullscreen-btn" @click="onFullScreen">
@@ -46,8 +44,6 @@
 </template>
 
 <script setup lang="ts">
-  import mpegts from 'mpegts.js'
-
   import shangfxIcon from '@/assets/video/shangfx_icon@2x.png'
   import xiafxIcon from '@/assets/video/xiafx_icon@2x.png'
   import zuofxIcon from '@/assets/video/zuofx_icon@2x.png'
@@ -58,74 +54,126 @@
   import youxfxIcon from '@/assets/video/youxfx_icon@2x.png'
 
   const videoBoxRef = ref<HTMLElement>()
-  const videoRef = ref<HTMLVideoElement>()
+  const playerRef = ref<HTMLElement>()
 
   // 视频流列表
   const playList = ref<any[]>([])
   const activeStreamIndex = ref(0)
-  const playError = ref(false)
 
-  let player: mpegts.Player | null = null
+  let player: Jessibuca | null = null
+  let retryCount = 0
+  let retryTimer: number | null = null
+  const MAX_RETRY = 3
+  const RETRY_DELAY = 3000
 
   const getPlayList = async () => {
     const res = await api.getCameraPlayList()
     if (res.code === 200) {
       playList.value = res.data || []
-      createPlayer()
     }
+    play()
   }
 
-  // 创建播放器播放当前选中的流
-  const createPlayer = () => {
+  const getStreamUrl = () => {
     const stream = playList.value[activeStreamIndex.value]
-    if (!stream?.url || !videoRef.value) return
-
-    destroyPlayer()
-
-    if (!mpegts.getFeatureList().mseLivePlayback) {
-      playError.value = true
-      return
-    }
-
-    player = mpegts.createPlayer(
-      {
-        type: 'flv',
-        isLive: true,
-        url: stream.url
-      },
-      {
-        enableWorker: false,
-        enableStashBuffer: false, // 直播流关闭缓冲，降低延迟
-        stashInitialSize: 128,
-        lazyLoad: false,
-        autoCleanupSourceBuffer: true
-      }
-    )
-    player.attachMediaElement(videoRef.value)
-    player.on(mpegts.Events.ERROR, (errType, errDetail) => {
-      console.error('mpegts error', errType, errDetail)
-      playError.value = true
-    })
-    player.load()
-    player.play()
+    return stream?.url || ''
   }
 
-  const destroyPlayer = () => {
-    if (player) {
-      player.pause()
-      player.unload()
-      player.detachMediaElement()
-      player.destroy()
-      player = null
-    }
+  // jessibuca 会直接操作 container 的 DOM，不能直接传 Vue 管理的节点，
+  // 否则路由切换卸载时会报 parentNode null，这里手动创建独立的挂载 div
+  let playerContainer: HTMLDivElement | null = null
+
+  const initPlayer = () => {
+    destroyPlayer()
+    if (!playerRef.value) return
+
+    playerContainer = document.createElement('div')
+    playerContainer.style.width = '100%'
+    playerContainer.style.height = '100%'
+    playerRef.value.appendChild(playerContainer)
+
+    player = new Jessibuca({
+      container: playerContainer,
+      videoBuffer: 0.2,
+      isResize: false,
+      hasAudio: false,
+      text: '',
+      isFlv: true,
+      backgroundLoading: '#000',
+      loadingText: '加载中',
+      decoder: '/decoder.js',
+      supportDblclickFullscreen: false,
+      useMSE: true,
+      useWCS: true,
+      debugger: false,
+      showBandwidth: false,
+      isNotMute: false,
+      operateBtns: {
+        fullscreen: false,
+        screenshot: false,
+        play: false,
+        audio: false
+      },
+      timeout: 10,
+      useOffscreen: false,
+      rotate: 0,
+      scale: 0
+    })
+
+    player.on('error', (err) => {
+      console.error('jessibuca error', err)
+      // 播放出错自动重试（流可能暂时断开，等流恢复后自动接上）
+      if (retryCount < MAX_RETRY) {
+        retryCount++
+        retryTimer = window.setTimeout(() => {
+          play()
+        }, RETRY_DELAY)
+      }
+    })
+  }
+
+  const play = () => {
+    const url = getStreamUrl()
+    if (!url) return
+    clearRetryTimer()
+    destroyPlayer()
+    initPlayer()
+    player?.play(url)
   }
 
   // 切换视频流
   const switchStream = (index: number) => {
     if (index === activeStreamIndex.value) return
     activeStreamIndex.value = index
-    playError.value = false
-    createPlayer()
+    retryCount = 0
+    play()
+  }
+
+  const clearRetryTimer = () => {
+    if (retryTimer !== null) {
+      clearTimeout(retryTimer)
+      retryTimer = null
+    }
+  }
+
+  const destroyPlayer = () => {
+    if (player) {
+      try {
+        player.close()
+        player.destroy()
+      } catch (e) {
+        console.error('jessibuca destroy error', e)
+      }
+      player = null
+    }
+    if (playerContainer) {
+      try {
+        playerContainer.remove()
+      } catch (e) {
+        // ignore
+      }
+      playerContainer = null
+    }
   }
 
   // 云台方向 3x3 布局，中间为空
@@ -174,6 +222,7 @@
   })
 
   onBeforeUnmount(() => {
+    clearRetryTimer()
     destroyPlayer()
   })
 
@@ -203,16 +252,6 @@
       .video-player {
         width: 100%;
         height: 100%;
-        object-fit: contain;
-      }
-
-      .video-error {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        color: #9ea0a6;
-        font-size: 16px;
       }
 
       .stream-tabs {
@@ -248,6 +287,7 @@
         position: absolute;
         top: 16px;
         right: 16px;
+        z-index: 2;
         cursor: pointer;
 
         img {
@@ -260,6 +300,7 @@
         position: absolute;
         right: 24px;
         bottom: 24px;
+        z-index: 2;
         display: grid;
         grid-template-columns: repeat(3, 56px);
         grid-template-rows: repeat(3, 56px);
