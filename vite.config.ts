@@ -110,7 +110,7 @@ export default defineConfig(({ command, mode }) => {
     server: {
       hmr: true,
       proxy: {
-        // 视频接口调试：代理到摄像头服务
+        // // 视频接口调试：代理到摄像头服务
         // '/api/red/carme_play_list': {
         //   target: 'http://172.21.1.16:80',
         //   changeOrigin: true

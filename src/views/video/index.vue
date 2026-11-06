@@ -17,9 +17,9 @@
       <!-- jessibuca 播放器挂载点（内部播放器 DOM 由本组件手动管理，避免影响 Vue 节点树） -->
       <div ref="playerRef" class="video-player"></div>
 
-      <!-- 全屏按钮 -->
+      <!-- 全屏按钮：非全屏显示放大，全屏中显示缩小 -->
       <span class="fullscreen-btn" @click="onFullScreen">
-        <img src="@/assets/video/shexqp_icon@2x.png" alt="" />
+        <img :src="isFullscreen ? shrinkIcon : expandIcon" alt="" />
       </span>
 
       <!-- 云台方向控制 -->
@@ -44,6 +44,9 @@
 </template>
 
 <script setup lang="ts">
+  import expandIcon from '@/assets/video/shexqp_icon@2x.png'
+  import shrinkIcon from '@/assets/video/shexsj_icon@2x.png'
+
   import shangfxIcon from '@/assets/video/shangfx_icon@2x.png'
   import xiafxIcon from '@/assets/video/xiafx_icon@2x.png'
   import zuofxIcon from '@/assets/video/zuofx_icon@2x.png'
@@ -226,6 +229,7 @@
   })
 
   onBeforeUnmount(() => {
+    document.removeEventListener('fullscreenchange', handleFullscreenChange)
     clearRetryTimer()
     destroyPlayer()
   })
@@ -239,6 +243,16 @@
       document.exitFullscreen && document.exitFullscreen()
     }
   }
+
+  // 跟踪全屏状态（含 ESC 退出），切换放大/缩小图标
+  const isFullscreen = ref(false)
+  const handleFullscreenChange = () => {
+    isFullscreen.value = !!document.fullscreenElement
+  }
+
+  onMounted(() => {
+    document.addEventListener('fullscreenchange', handleFullscreenChange)
+  })
 </script>
 
 <style lang="less" scoped>
@@ -267,13 +281,22 @@
         margin: 0;
         padding: 0;
 
+        // 10 寸屏规格：高 52px，最小宽 70px、最大宽 200px，字号 18px，文字超长省略
         .stream-tab {
-          padding: 6px 16px;
-          font-size: 14px;
+          height: 52px;
+          min-width: 70px;
+          max-width: 200px;
+          padding: 0 16px;
+          box-sizing: border-box;
+          font-size: 18px;
+          line-height: 52px;
           color: #dae4e5;
-          background-color: rgba(255, 255, 255, 0.25);
-          border-radius: 16px;
+          background-color: rgba(0, 0, 0, 0.4);
+          border-radius: 26px;
           cursor: pointer;
+          overflow: hidden;
+          white-space: nowrap;
+          text-overflow: ellipsis;
 
           & + .stream-tab {
             margin-left: 8px;
@@ -313,24 +336,15 @@
         padding: 0;
 
         .ptz-item {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          background-color: rgba(255, 255, 255, 0.25);
-          border-radius: 4px;
           cursor: pointer;
 
-          &:active {
-            background-color: rgba(255, 255, 255, 0.45);
-          }
-
           img {
-            width: 28px;
-            height: 28px;
+            width: 100%;
+            height: 100%;
+            display: block;
           }
 
           &.empty {
-            background-color: transparent;
             cursor: default;
           }
         }
