@@ -1,17 +1,17 @@
-@primaryColor: #00e5e5;
-@successColor: #16ce67;
-@warningColor: #eca303;
-@dangerColor: #ff5446;
+@primaryColor: #45b1ff;
+@successColor: #2bf69d;
+@warningColor: #f59e0b;
+@dangerColor: #ff5e5e;
 @disabledColor: #7da9b3;
 
-@textPrimaryColor: #dae4e5;
-@textSecondaryColor: #9ea0a6;
-@textAuxiliaryColor: #b6b8bf;
+@textPrimaryColor: #e5eaf2;
+@textSecondaryColor: #9099ab;
+@textAuxiliaryColor: #c7cede;
 
-@borderColor: #39566b;
-@lineColor: fade(#dae4e5, 15%);
+@borderColor: #313a4c;
+@lineColor: fade(#e5eaf2, 15%);
 
-@innerComponentBackground: #233542;
+@innerComponentBackground: #2b3b4e;
 // background: #192A33;;
 
 @numberFont: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
@@ -22,8 +22,8 @@
   --van-picker-background: #1f2839;
   --van-font-size-lg: 18px;
   --van-border-color: fade(#dae4e5, 25%);
-  // --van-primary-color: #00E5E5;
-  // --van-success-color: #16CE67;
+  // --van-primary-color: #45b1ff;
+  // --van-success-color: #2bf69d;
   // --van-warning-color: #ECA303;
   // --van-error-color: #FF5446;
 
@@ -33,4 +33,9 @@
   // --van-base-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
   // 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif, 'Apple Color Emoji',
   // 'Segoe UI Emoji', 'Segoe UI Symbol';
+}
+
+// vant 深色主题（van-config-provider theme="dark"）下的 picker 背景与弹窗背景一致
+:root.van-theme-dark {
+  --van-picker-background: #1f2839;
 }

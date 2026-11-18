@@ -238,7 +238,7 @@
     border-radius: 50%;
     width: 158px;
     height: 158px;
-    background: fade(#16ce67, 30%);
+    background: fade(#2bf69d, 30%);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -246,7 +246,7 @@
       border-radius: 50%;
       width: 144px;
       height: 144px;
-      background: #16ce67;
+      background: #2bf69d;
       font-size: 22px;
       color: #0c0c0c;
       display: flex;

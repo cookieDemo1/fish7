@@ -207,26 +207,16 @@ function keepFit(
   const clientHeight = document.documentElement.clientHeight
   const clientWidth = document.documentElement.clientWidth
 
-  const ratio = clientWidth / clientHeight
-  const normalRatio = dw / dh
-  if (ratio >= normalRatio - 0.02 && ratio <= normalRatio + 0.02) {
-    currScale = clientWidth / clientHeight < dw / dh ? clientWidth / dw : clientHeight / dh
-    dom.style.overflow = 'hidden'
-  } else if (ratio < normalRatio - 0.02) {
-    currScale = clientHeight / dh
-    dom.style.overflowX = 'auto'
-    dom.style.overflowY = 'hidden'
-  } else {
-    currScale = clientWidth / dw
-    dom.style.overflowX = 'hidden'
-    dom.style.overflowY = 'auto'
-  }
-
-  const height = clientHeight / currScale
-  const width = clientWidth / currScale
-  dom.style.height = `${height}px`
-  dom.style.width = `${width}px`
+  // 等比缩放 + 水平垂直居中（与 demo 的 fitStage 一致）：
+  // 窗口比例不匹配时取较小缩放比，内容居中，两侧露出 body 背景
+  currScale = Math.min(clientWidth / dw, clientHeight / dh)
+  dom.style.overflow = 'hidden'
+  dom.style.width = `${dw}px`
+  dom.style.height = `${dh}px`
   dom.style.transform = `scale(${currScale})`
+  dom.style.position = 'absolute'
+  dom.style.left = `${(clientWidth - dw * currScale) / 2}px`
+  dom.style.top = `${(clientHeight - dh * currScale) / 2}px`
 
   // ignore
   const ignoreStyleDOM = document.querySelector('#ignoreStyle')!

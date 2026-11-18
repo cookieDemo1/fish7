@@ -144,7 +144,7 @@
       }
       .ok {
         border-left: 1px solid rgba(255, 255, 255, 0.15);
-        color: #00e4f8;
+        color: #45b1ff;
       }
     }
   }
@@ -157,14 +157,14 @@
       height: 7px;
     }
     &.ant-slider:hover .ant-slider-track {
-      background-color: #00e4f8;
+      background-color: #45b1ff;
     }
     &.ant-slider:hover .ant-slider-rail {
       background-color: #181d26;
     }
     .ant-slider-track {
       height: 7px;
-      background-color: #00e4f8;
+      background-color: #45b1ff;
     }
     .ant-slider-step {
       height: 7px;
@@ -173,7 +173,7 @@
       width: 27px;
       height: 27px;
       margin-top: -9px;
-      border: 5px solid #00e4f8;
+      border: 5px solid #45b1ff;
     }
     .ant-slider-dot {
       display: none;

@@ -5,7 +5,9 @@
     </template>
 
     <div class="left">
-      <img class="icon" :src="item.icon" alt="" />
+      <div class="icon-box">
+        <img class="icon" :src="item.icon" alt="" />
+      </div>
       <div class="name">{{ $t(item.name) }}</div>
     </div>
     <div class="right" @click="actions.handleEdit">
@@ -59,10 +61,20 @@
       align-items: center;
       justify-content: center;
 
-      .icon {
+      .icon-box {
         width: 60px;
         height: 60px;
         margin-right: 16px;
+        border-radius: 50%; // 圆形蓝底
+        background: #2e9bff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        .icon {
+          width: 34px;
+          height: 34px;
+        }
       }
 
       .name {
@@ -82,7 +94,7 @@
         font-weight: bold;
         color: #dae4e5;
         &.green {
-          color: #16ce67;
+          color: #2bf69d;
         }
         &.red {
           color: #ff5446;
@@ -112,7 +124,7 @@
       left: 10px;
 
       &.green {
-        background-color: #16ce67;
+        background-color: #2bf69d;
       }
 
       &.red {

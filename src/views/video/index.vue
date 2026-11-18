@@ -304,7 +304,7 @@
 
           &.active {
             color: #0c0c0c;
-            background-color: #00e4fb;
+            background-color: #45b1ff;
             font-weight: bold;
           }
         }

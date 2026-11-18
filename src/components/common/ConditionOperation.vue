@@ -94,7 +94,7 @@
       display: inline-block;
       background-color: rgba(255, 255, 255, 0.2);
       &.on.active {
-        background-color: #16ce67;
+        background-color: #2bf69d;
         color: #0c0c0c;
       }
 

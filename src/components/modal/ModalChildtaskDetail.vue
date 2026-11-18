@@ -111,7 +111,7 @@
           height: 8px;
           border-radius: 50%;
           &.green {
-            background: #16ce67;
+            background: #2bf69d;
           }
           &.red {
             background: #ff5446;

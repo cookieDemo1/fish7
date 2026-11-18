@@ -169,8 +169,8 @@
         display: flex;
         align-items: center;
         &.green {
-          background: fade(#00e5e5, 15%);
-          color: #00e4f8;
+          background: fade(#45b1ff, 15%);
+          color: #45b1ff;
         }
         .name {
           flex: 1;

@@ -67,7 +67,7 @@
   const option = computed(() => {
     const { y = [], unit } = chartData.value || {}
 
-    const colors = ['#00E4F8', '#7060FD', '#16CE67', '#ECA303', '#FC52E3']
+    const colors = ['#45b1ff', '#7060FD', '#2bf69d', '#ECA303', '#FC52E3']
     const colorStops = [
       { start: 'rgba(0, 228, 248,0.5)', stop: 'rgba(0, 228, 248,0)' },
       { start: 'rgba(112, 96, 253, 0.50)', stop: 'rgba(112, 96, 253, 0)' },
@@ -128,7 +128,7 @@
         axisPointer: {
           type: 'line',
           lineStyle: {
-            color: '#00E5E5',
+            color: '#45b1ff',
             type: 'line'
           }
         },
@@ -231,7 +231,7 @@
           margin-right: 12px;
           border-radius: 18px;
           &.green {
-            background: #16ce67;
+            background: #2bf69d;
           }
           &.red {
             background: #ff5446;
@@ -276,11 +276,11 @@
             align-items: center;
             .state {
               padding: 2px 10px;
-              background: fade(#16ce67, 20%);
+              background: fade(#2bf69d, 20%);
               border-radius: 6px;
               font-weight: bold;
               font-size: 16px;
-              color: #16ce67;
+              color: #2bf69d;
             }
             .name {
               margin-left: 12px;

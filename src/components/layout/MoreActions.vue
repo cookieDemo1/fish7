@@ -57,9 +57,9 @@
     }
 
     &.active {
-      background: fade(#00e5e5, 15%);
+      background: fade(#45b1ff, 15%);
       .icon {
-        color: #00e5e5;
+        color: #45b1ff;
       }
     }
   }

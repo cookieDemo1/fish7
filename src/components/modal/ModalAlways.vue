@@ -13,7 +13,9 @@
               :class="{ green: form.on_off == '2', red: form.on_off == '3' }"
             ></div>
           </template>
-          <img class="icon" :src="item.icon" alt="" />
+          <div class="icon-box">
+            <img class="icon" :src="item.icon" alt="" />
+          </div>
           <div class="name">{{ $t(item.name) }}</div>
         </div>
 
@@ -31,17 +33,15 @@
             <span class="text">{{ $t('Keep it off') }}</span>
             <span class="circle"></span>
           </div>
-          <div class="seconds-box">
-            <template v-if="form.on_off == 2 || form.on_off == 3">
-              <div class="sub-title">{{ $t('Over-limit duration') }}</div>
-              <div class="item" @click="actions.handleTime">
-                <span class="text">{{ $t('Duration') }}</span>
-                <div class="seconds-wrapper">
-                  <span class="seconds">{{ timeFormat }}</span>
-                  <img class="arrow" src="@/assets/img/jiantou_icon@2x.png" alt="" />
-                </div>
+          <div v-if="form.on_off == 2 || form.on_off == 3" class="seconds-box">
+            <div class="sub-title">{{ $t('Over-limit duration') }}</div>
+            <div class="item" @click="actions.handleTime">
+              <span class="text">{{ $t('Duration') }}</span>
+              <div class="seconds-wrapper">
+                <span class="seconds">{{ timeFormat }}</span>
+                <img class="arrow" src="@/assets/img/jiantou_icon@2x.png" alt="" />
               </div>
-            </template>
+            </div>
           </div>
         </div>
 
@@ -132,9 +132,19 @@
 
       padding: 15px 30px;
 
-      .icon {
+      .icon-box {
         width: 60px;
         height: 60px;
+        border-radius: 50%; // 圆形蓝底
+        background: #2e9bff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        .icon {
+          width: 34px;
+          height: 34px;
+        }
       }
 
       .name {
@@ -153,7 +163,7 @@
         left: 10px;
 
         &.green {
-          background-color: #16ce67;
+          background-color: #2bf69d;
         }
 
         &.red {
@@ -196,13 +206,13 @@
         }
 
         &.active {
-          background-color: fade(#00e5e5, 20%);
+          background-color: fade(#45b1ff, 20%);
           .text {
-            color: #00e5e5;
+            color: #45b1ff;
           }
           .circle {
             border-radius: 50%;
-            border: 6px solid #00e5e5;
+            border: 6px solid #45b1ff;
           }
         }
 

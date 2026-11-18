@@ -162,7 +162,7 @@
         }
 
         .ok {
-          color: #00e4f8;
+          color: #45b1ff;
         }
       }
     }

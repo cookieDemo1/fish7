@@ -76,8 +76,17 @@
         // height: 200px;
         margin: 35px auto;
         padding: 18px;
-        background-image: url('@/assets/saomiao_icon@2x.png');
-        background-size: 100% 100%;
+        // 四角扫描框：主题蓝（替代原青色 saomiao_icon 图片）
+        @corner: #45b1ff;
+        background:
+          linear-gradient(@corner, @corner) left top / 20px 3px no-repeat,
+          linear-gradient(@corner, @corner) left top / 3px 20px no-repeat,
+          linear-gradient(@corner, @corner) right top / 20px 3px no-repeat,
+          linear-gradient(@corner, @corner) right top / 3px 20px no-repeat,
+          linear-gradient(@corner, @corner) left bottom / 20px 3px no-repeat,
+          linear-gradient(@corner, @corner) left bottom / 3px 20px no-repeat,
+          linear-gradient(@corner, @corner) right bottom / 20px 3px no-repeat,
+          linear-gradient(@corner, @corner) right bottom / 3px 20px no-repeat;
       }
 
       .tip {

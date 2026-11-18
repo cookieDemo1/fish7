@@ -72,36 +72,37 @@ export default defineConfig(({ command, mode }) => {
           additionalData: `
             @import "./src/style/var.less";
             @import "./src/style/mixin.less";
+            @import "./src/style/theme.less";
           `,
           modifyVars: {
-            'primary-color': '#00e4fb', // 全局主色
-            'success-color': '#16ce67', // 成功色
-            'warning-color': '#eca303', // 警告色
-            'error-color': '#f53d2d', // 错误色
+            'primary-color': '#2e9bff', // 全局主色
+            'success-color': '#2bf69d', // 成功色
+            'warning-color': '#f59e0b', // 警告色
+            'error-color': '#ff5e5e', // 错误色
             // 'border-radius-base': '32px',
 
-            'body-background': '#000916',
+            'body-background': '#212c3b',
             'component-background': '#1F2839',
 
-            'text-color': '#dae4e5', // 主文本色
-            'text-color-secondary': '#b6b8bf', // 次文本色
+            'text-color': '#e5eaf2', // 主文本色
+            'text-color-secondary': '#c7cede', // 次文本色
 
-            'border-color-base': '#39566B', // 边框色
+            'border-color-base': '#313a4c', // 边框色
 
-            'btn-default-color': '#dae4e5',
-            'btn-default-bg': 'rgba(255,255,255,.2)',
+            'btn-default-color': '#e5eaf2',
+            'btn-default-bg': 'rgba(255,255,255,.12)',
             'btn-default-border': '1px solid rgba(255,255,255,.2)',
 
             'btn-height-base': '40px',
             'border-radius-base': '2px', // 组件/浮层圆角
-            'input-placeholder-color': '#9EA0A6',
+            'input-placeholder-color': '#9099ab',
             'input-icon-color': '#565761',
             'input-icon-hover-color': '#b4c1d4',
 
             'checkbox-check-color': '#414a58',
-            'van-border-color': 'rgba(218, 228, 229, 0.25)',
-            'primary-color-active': '#00E7FE',
-            'primary-color-hover': '#00E7FE'
+            'van-border-color': 'rgba(229, 234, 242, 0.25)',
+            'primary-color-active': '#45b1ff',
+            'primary-color-hover': '#45b1ff'
           },
           javascriptEnabled: true
         }
@@ -110,19 +111,19 @@ export default defineConfig(({ command, mode }) => {
     server: {
       hmr: true,
       proxy: {
-        // // 视频接口调试：代理到摄像头服务
+        // 视频接口调试：代理到摄像头服务
         // '/api/red/carme_play_list': {
-        //   target: 'http://172.21.1.16:80',
+        //   target: 'http://172.16.14.223',
         //   changeOrigin: true
-        // },
+        // }
         // // 云台控制
         // '/api/red/carme_control': {
         //   target: 'http://172.21.1.16:80',
         //   changeOrigin: true
         // },
         '/api': {
-          target: 'http://127.0.0.1:3000/',
-          // target: 'http://172.16.14.100',
+          // target: 'http://127.0.0.1:3000/',
+          target: 'http://172.16.14.223',
           // target: 'http://172.16.14.77',
           changeOrigin: true
         }

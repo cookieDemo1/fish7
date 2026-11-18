@@ -17,8 +17,25 @@
 <script setup lang="ts">
   import SwitchItem from './components/SwitchItem.vue'
   import Tip from './components/Tip.vue'
+  import circulateIcon from '@/assets/newui/svg/icon-circulation-pump.svg'
+  import oxygenIcon from '@/assets/newui/svg/icon-oxygen-pump.svg'
+  import filterIcon from '@/assets/newui/svg/icon-microfilter.svg'
+  import lightIcon from '@/assets/newui/svg/icon-light.svg'
+  import heaterIcon from '@/assets/newui/svg/icon-heater.svg'
+  import inletIcon from '@/assets/newui/svg/icon-water-inlet.svg'
+  import drainIcon from '@/assets/newui/svg/icon-drain-valve.svg'
 
-  const imgMap = constant.imgMap
+  // 按 DO 编号映射白色线性图标（与首页一致的 demo 图标）
+  const iconMap: Record<number, string> = {
+    1: circulateIcon,
+    2: oxygenIcon,
+    3: filterIcon,
+    4: lightIcon,
+    5: heaterIcon,
+    6: lightIcon, // 杀菌灯暂无专属图标，沿用灯的图标
+    7: inletIcon,
+    8: drainIcon
+  }
 
   const controlList = ref([])
 
@@ -28,7 +45,8 @@
   watch(always, (newVal) => {
     let tempAlways = []
     newVal.forEach((item) => {
-      tempAlways.push({ ...item, icon: imgMap[item.icon_type][2] })
+      const doNum = utils.getDoNum(item.do)
+      tempAlways.push({ ...item, icon: iconMap[doNum] || constant.imgMap[item.icon_type]?.[2] })
     })
     controlList.value = tempAlways
   })

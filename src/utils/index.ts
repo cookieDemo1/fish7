@@ -57,6 +57,12 @@ export const getStorage = (key: string, defaultValue?: any) => {
   return defaultValue
 }
 
+// 从接口 do 字段提取 DO 编号，如 "do_1" / "1" -> 1
+export function getDoNum(doStr: string | number) {
+  const m = String(doStr).match(/(\d+)/)
+  return m ? parseInt(m[1]) : 0
+}
+
 export const setStorage = (key: string, value: any) => {
   if (!key) {
     throw new Error('key 不能为空！')

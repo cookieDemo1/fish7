@@ -1,374 +1,361 @@
 <template>
-  <header class="header-bar">
-    <div class="logo">
-      <!-- <img src="@/assets/top_img@2x.png" class="bg-img" alt="logo" /> -->
-      <img src="@/assets/logo_img@2x.png" class="logo-img" alt="logo" />
-      <span class="nav-text">{{ $t('Smart Fish Farming') }}</span>
+  <header class="topbar">
+    <!-- 中间弧形标题 -->
+    <div class="top-arc" aria-hidden="true">
+      <img class="top-arc-bg" src="@/assets/newui/image/navigation-title-background.png" alt="" />
+      <div class="brand-title">智慧养鱼</div>
     </div>
-    <div class="header">
-      <!-- 21 寸：首页/数据/视频直接显示，其余放入更多下拉 -->
-      <template v-if="route.meta.menu">
-        <ul class="nav">
-          <li
-            v-for="item in firstRoutes"
-            :key="item.path"
-            class="nav-item"
-            :class="{ active: item.path === activeRoute }"
-            @click="router.push(item.path)"
-          >
-            <img
-              class="route-icon"
-              :src="item.path === activeRoute ? (item.meta.active as string) : (item.meta.normal as string)"
-            />
 
-            <span>{{ $t(item.meta.title as string) }}</span>
-          </li>
+    <!-- 左侧时钟 -->
+    <div class="clock">
+      <img src="@/assets/newui/svg/icon-clock.svg" alt="" aria-hidden="true" />
+      <span class="num">{{ nowText }}</span>
+    </div>
 
-          <template v-if="secondRoutes.length > 0">
-            <li class="nav-item more" :class="{ active: moreActive }" @click="handleMore">
-              <img class="route-icon" :src="moreActive ? activeMoreIcon : normalMoreIcon" />
-              <span>{{ $t('More') }}</span>
-            </li>
-          </template>
-        </ul>
-      </template>
-      <!-- 其他页面显示返回 -->
-      <template v-else>
-        <div class="back" @click="handleBack()">
-          <img src="@/assets/return_button@2x.png" class="back-icon" alt="" />
-          <span class="back-text">{{ text }}</span>
-        </div>
-      </template>
-      <!-- 右侧的全屏和中英文切换按钮 -->
-      <div class="info">
-        <ul class="nav" style="margin-right: 30px">
-          <li class="nav-item" :class="{ active: actions.showCode }" @click="handleInnerCode()">
-            <img class="route-icon" :src="actions.showCode ? activeMiniIcon : normalMiniIcon" />
-            <span>{{ $t('Mini Program') }}</span>
-          </li>
-        </ul>
-        <div ref="timeRef" class="time"></div>
-        <span class="icon-wrap" @click="onLang">
-          <img
-            v-if="LANG !== 'zh'"
-            :src="lang == 'zh' ? zhIcon : enIcon"
-            alt=""
-            class="icon lang"
-          />
-        </span>
-        <span class="icon-wrap" @click="onFullScreen">
-          <img
-            :src="fullscreen ? fullscreenIcon : nomralscreenIcon"
-            alt=""
-            class="icon full-screen"
-          />
-        </span>
-        <span class="icon-wrap" @click="onRefresh">
-          <img src="@/assets/refe_button@2x.png" alt="" class="icon refresh" />
-        </span>
-      </div>
+    <!-- 中部导航：左3个 + 右3个（所有页面常驻显示） -->
+    <nav class="nav-mid">
+      <button
+        v-for="item in leftRoutes"
+        :key="item.path"
+        class="nav-btn"
+        :class="{ active: isActive(item.path) }"
+        @click="handleNavClick(item)"
+      >
+        <img class="nav-icon" :src="navIcons[String(item.name)]" alt="" aria-hidden="true" />
+        {{ navLabels[String(item.name)] }}
+        <span v-if="isActive(item.path)" class="active-edge" aria-hidden="true" />
+      </button>
+
+      <div class="nav-spacer" aria-hidden="true" />
+
+      <button
+        v-for="item in rightRoutes"
+        :key="item.path"
+        class="nav-btn"
+        :class="{ active: isActive(item.path) }"
+        @click="handleNavClick(item)"
+      >
+        <img class="nav-icon" :src="navIcons[String(item.name)]" alt="" aria-hidden="true" />
+        {{ navLabels[String(item.name)] }}
+        <span v-if="isActive(item.path)" class="active-edge" aria-hidden="true" />
+      </button>
+
+      <button class="nav-btn" :class="{ active: actions.showCode }" @click="handleInnerCode">
+        <img class="nav-icon" src="@/assets/newui/svg/icon-mini-program.svg" alt="" aria-hidden="true" />
+        小程序
+        <span v-if="actions.showCode" class="active-edge" aria-hidden="true" />
+      </button>
+    </nav>
+
+    <!-- 右侧工具按钮 -->
+    <div class="nav-right">
+      <button class="util-btn" :aria-label="isFullscreen ? '退出全屏' : '全屏'" @click="onFullScreen">
+        <img :src="isFullscreen ? exitFullscreenIcon : fullscreenIcon" alt="" aria-hidden="true" />
+      </button>
+      <button class="util-btn" aria-label="刷新" @click="onRefresh">
+        <img src="@/assets/newui/svg/icon-refresh.svg" alt="" aria-hidden="true" />
+      </button>
     </div>
   </header>
-
-  <teleport to="body">
-    <ul v-if="actions.showMore" class="sub-nav">
-      <li
-        v-for="item in secondRoutes"
-        :key="item.path"
-        class="sub-nav-item"
-        :class="{ active: item.path === activeRoute }"
-        @click="handleSceondRoute(item.path)"
-      >
-        <img
-          class="route-icon"
-          :src="item.path === activeRoute ? (item.meta.active as string) : (item.meta.normal as string)"
-        />
-        <span class="sub-nav-title">{{ $t(item.meta.title as string) }}</span>
-
-        <img
-          v-if="item.path === activeRoute"
-          src="@/assets/xuanzh_icon@2x.png"
-          class="active-icon"
-          alt=""
-        />
-      </li>
-    </ul>
-  </teleport>
 
   <modal-code v-model="actions.showCode" @callback="actions.showCode = false"></modal-code>
 </template>
 
 <script setup lang="ts">
-  import fullscreenIcon from '@/assets/exfuscreen_button@2x.png'
-  import nomralscreenIcon from '@/assets/fuscreen_button@2x.png'
-
-  import normalMiniIcon from '@/assets/button_xiaocx_nor@2x.png'
-  import activeMiniIcon from '@/assets/button_xiaocx_click@2x.png'
-
-  import normalMoreIcon from '@/assets/button_more_nor@2x.png'
-  import activeMoreIcon from '@/assets/button_more_click@2x.png'
-
-  import zhIcon from '@/assets/zh@2x.png'
-  import enIcon from '@/assets/en@2x.png'
+  import fullscreenIcon from '@/assets/newui/svg/icon-fullscreen.svg'
+  import exitFullscreenIcon from '@/assets/newui/svg/icon-exit-fullscreen.svg'
+  import homeIcon from '@/assets/newui/svg/icon-home.svg'
+  import dataIcon from '@/assets/newui/svg/icon-data.svg'
+  import videoIcon from '@/assets/newui/svg/icon-video.svg'
+  import autoIcon from '@/assets/newui/svg/icon-automation.svg'
+  import holdIcon from '@/assets/newui/svg/icon-contact-mode.svg'
   import { asyncRoutes } from '@/config/router.config'
-
-  const LANG = import.meta.env.VITE_APP_LANG as string
-
-  const moreActive = ref(false)
-
-  const { lang, setLang, isZh } = use.useLang()
-
-  const onLang = () => {
-    setLang(lang === 'zh' ? 'en' : 'zh')
-  }
 
   const { radom, setRadom } = store.useRefreshStore()
   const routes = [...asyncRoutes[0].children].filter((item) => item.meta.menu)
 
-  // 首页、数据、视频直接显示，其余放入更多
-  const firstRoutes = routes.slice(0, 3)
-  const secondRoutes = routes.slice(3)
+  // demo 布局：左侧 首页/数据/视频，右侧 自动化/常开常闭
+  const leftRoutes = routes.slice(0, 3)
+  const rightRoutes = routes.slice(3)
 
-  const { actions } = use.useActions(['code', 'more'])
+  const navIcons: Record<string, string> = {
+    home: homeIcon,
+    data: dataIcon,
+    video: videoIcon,
+    automation: autoIcon,
+    always: holdIcon
+  }
 
+  const navLabels: Record<string, string> = {
+    home: '首页',
+    data: '数据',
+    video: '视频',
+    automation: '自动化',
+    always: '常开常闭'
+  }
+
+  const { actions } = use.useActions(['code'])
   const activeRoute = ref('')
   const route = useRoute()
   const router = useRouter()
-  const text = ref('')
-
-  const fullscreen = ref(!!document.fullscreenElement)
   watch(
     route,
     () => {
       activeRoute.value = route.path
-      text.value = (route.meta.text as string) || ''
-      moreActive.value = secondRoutes.findIndex((item) => item.path === route.path) > -1
     },
-    {
-      immediate: true
-    }
+    { immediate: true }
   )
 
-  const handleBack = () => {
-    router.go(-1)
-  }
-
-  const timeRef = ref()
-  let intervalId
-  onMounted(() => {
-    intervalId = setInterval(() => {
-      const now = new Date()
-      const year = now.getFullYear()
-      const month = (now.getMonth() + 1).toString().padStart(2, '0')
-      const date = now.getDate().toString().padStart(2, '0')
-      const hour = now.getHours().toString().padStart(2, '0')
-      const minute = now.getMinutes().toString().padStart(2, '0')
-      const second = now.getSeconds().toString().padStart(2, '0')
-      const timeStr = `${year}-${month}-${date} ${hour}:${minute}:${second}`
-      timeRef.value.innerHTML = timeStr
-    }, 1000)
-  })
-
-  onBeforeUnmount(() => {
-    clearInterval(intervalId)
-  })
-
-  const onFullScreen = () => {
-    if (!document.fullscreenElement) {
-      // 如果不在全屏状态，则进入全屏
-      const element = document.documentElement // 整个页面
-      if (element.requestFullscreen) {
-        element.requestFullscreen()
-        fullscreen.value = true
-      }
-    } else {
-      // 如果已经在全屏状态，则退出全屏
-      if (document.exitFullscreen) {
-        document.exitFullscreen()
-        fullscreen.value = false
-      }
+  // 子页面也高亮所属模块 tab（如 /automation/add、/childtask/manage 高亮「自动化」）
+  const isActive = (path: string) => {
+    if (activeRoute.value === path) return true
+    if (path === '/automation') {
+      return activeRoute.value.startsWith('/automation') || activeRoute.value.startsWith('/childtask')
     }
+    return activeRoute.value.startsWith(path + '/')
   }
 
-  const onRefresh = () => {
-    setRadom()
+  const handleNavClick = (item: any) => {
+    router.push(item.path)
   }
 
   const handleInnerCode = () => {
     actions.handleCode()
   }
 
-  const handleSceondRoute = (path) => {
-    router.push(path)
-    actions.showMore = false
-  }
+  // 时钟
+  const now = ref(new Date())
+  const nowText = computed(() => {
+    const d = now.value
+    const pad = (n: number) => String(n).padStart(2, '0')
+    return (
+      `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ` +
+      `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+    )
+  })
 
-  const handleMore = (e) => {
-    e.stopPropagation()
-    e.stopImmediatePropagation()
-    actions.showMore = true
-  }
+  let clockTimer: any
+  onMounted(() => {
+    clockTimer = setInterval(() => {
+      now.value = new Date()
+    }, 1000)
+  })
 
-  const globalClick = (event) => {
-    if (actions.showMore === true) {
-      actions.showMore = false
+  onBeforeUnmount(() => {
+    clearInterval(clockTimer)
+  })
+
+  // 全屏
+  const isFullscreen = ref(false)
+  const onFullScreen = () => {
+    try {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.call(document.documentElement)
+      } else {
+        document.exitFullscreen?.call(document)
+      }
+    } catch (e) {
+      // ignore
     }
   }
 
-  // 路由弹出框点击其他的时候，关闭路由弹出框
+  const handleFullscreenChange = () => {
+    isFullscreen.value = !!document.fullscreenElement
+  }
+
   onMounted(() => {
-    document.getElementById('app').addEventListener('click', globalClick)
+    document.addEventListener('fullscreenchange', handleFullscreenChange)
   })
 
-  onUnmounted(() => {
-    document.getElementById('app').removeEventListener('click', globalClick)
+  onBeforeUnmount(() => {
+    document.removeEventListener('fullscreenchange', handleFullscreenChange)
   })
+
+  const onRefresh = () => {
+    setRadom()
+  }
 </script>
 
 <style lang="less" scoped>
-  .header-bar {
-    height: 100px;
-    padding: 0 36px;
+  .topbar {
     position: relative;
+    height: 68px;
+    flex: 0 0 68px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 2;
+    margin-top: 18px;
+    padding: 0 44px; // 与 demo 一致：TabBar 距两边 44px
+  }
 
-    .logo {
-      width: 765px;
-      height: 100%;
-      position: absolute;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      background-image: url('../assets/top_img@2x.png');
-      background-size: 100% 100%;
-      background-repeat: no-repeat;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+  .top-arc {
+    position: absolute;
+    left: 50%;
+    top: -18px;
+    width: 660px;
+    height: 108px;
+    transform: translateX(-50%);
+    overflow: hidden;
+    pointer-events: none;
+  }
 
-      .logo-img {
-        width: 46px;
-        height: 48px;
-      }
+  .top-arc-bg {
+    position: absolute;
+    left: -175px;
+    top: 0;
+    width: 1010px;
+    height: auto;
+    max-width: none;
+  }
 
-      .nav-text {
-        font-size: 32px;
-        color: #dae4e5;
-        font-weight: 500;
-        margin-left: 15px;
-      }
+  .brand-title {
+    position: absolute;
+    left: 234px;
+    top: 27.5px;
+    padding: 0 24px;
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    white-space: nowrap;
+    background: linear-gradient(0deg, #80dfff, #fff 50%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 11px rgba(30, 144, 255, 0.35));
+  }
+
+  .clock {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 280px;
+    flex: 0 0 280px;
+    color: var(--ink-2);
+    font-size: 19px;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+
+    img {
+      width: 20px;
+      height: 20px;
+      flex: 0 0 20px;
     }
-    .header {
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
 
-      .info {
-        height: 100%;
-        display: flex;
-        align-items: center;
-        .icon-wrap {
-          margin-left: 24px;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          height: 100%;
-        }
-        .icon {
-          width: 76px;
-          height: 68px;
-        }
-        .time {
-          font-size: 22px;
-          color: #9ea0a6;
-        }
-      }
-
-      .nav {
-        position: relative;
-        z-index: 999;
-        display: flex;
-        margin: 0;
-        padding: 0;
-        height: 100%;
-        .nav-item {
-          height: 100%;
-          &.active > span {
-            font-weight: bold;
-            color: @primaryColor;
-          }
-          display: flex;
-          align-items: center;
-          font-size: 26px;
-          .route-icon {
-            width: 70px;
-            height: 70px;
-            margin-right: 12px;
-          }
-        }
-        .nav-item + .nav-item {
-          margin-left: 24px;
-        }
-      }
-
-      .back {
-        display: flex;
-        align-items: center;
-        .back-icon {
-          width: 60px;
-          height: 60px;
-        }
-        .back-text {
-          font-size: 24px;
-          margin-left: 10px;
-        }
-      }
+    .num {
+      font-variant-numeric: tabular-nums;
     }
   }
 
-  .sub-nav {
+  .nav-mid {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .nav-spacer {
+    flex: 1 1 auto;
+    height: 7px;
+  }
+
+  .nav-btn,
+  .util-btn {
+    --button-border: var(--nav-border);
+    --button-border-width: 1px;
+    position: relative;
+    height: 62px;
+    border-radius: 18px;
+    background: var(--nav-bg);
+    box-shadow: var(--nav-shadow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    font-size: 21px;
+    font-weight: 400;
+    color: var(--nav-ink);
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    transition: none;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: var(--button-border-width);
+      background: var(--button-border);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    &:hover {
+      background: var(--nav-active-bg);
+      box-shadow: var(--nav-active-shadow);
+    }
+
+    &.active {
+      --button-border: var(--nav-active-border);
+      --button-border-width: 1.2px;
+      background: var(--nav-active-bg);
+      box-shadow: var(--nav-active-shadow);
+      color: var(--title-ink);
+      font-weight: 600;
+    }
+  }
+
+  .nav-btn {
+    padding: 0 20px; // 宽度随内容自适应，左右 padding 固定
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  .nav-icon {
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
+    object-fit: contain;
+  }
+
+  .active-edge {
     position: absolute;
-    top: 101px;
-    left: 524px;
-    width: 460px;
-    max-height: 480px;
-    background-color: #353e51;
-    border-radius: 8px;
-    overflow: auto;
+    left: 0;
+    top: 15px;
+    width: 2px;
+    height: 32px;
+    border-radius: 1px;
+    background: linear-gradient(90deg, rgba(191, 225, 255, 0), rgba(230, 243, 255, 0.8), rgba(191, 225, 255, 0));
+    box-shadow: 0 0 8px rgba(111, 183, 255, 0.6);
+  }
 
-    .sub-nav-item {
-      height: 100px;
-      padding: 24px 32px;
-      position: relative;
+  .nav-right {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 16px;
+    width: 230px;
+    flex: 0 0 230px;
+  }
 
-      display: flex;
-      align-items: center;
-      font-size: 24px;
-      .route-icon {
-        width: 56px;
-        height: 56px;
-        margin-right: 12px;
-      }
+  .util-btn {
+    width: 80px;
+    padding: 0;
 
-      .sub-nav-title {
-        padding-right: 64px;
-        word-wrap: break-word;
-        word-break: break-all; /* 任意字符处换行，包括单词中间 */
-        white-space: normal; /* 默认值，按单词换行 */
-      }
-
-      &.active {
-        color: #00e4f8;
-      }
-
-      .active-icon {
-        position: absolute;
-        top: 50%;
-        right: 32px;
-        transform: translateY(-50%);
-        width: 30px;
-        height: 30px;
-      }
+    img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
     }
   }
 </style>

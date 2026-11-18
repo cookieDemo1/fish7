@@ -30,7 +30,7 @@
       return h(LoadingOutlined, {
         style: {
           fontSize: '25px',
-          color: '#00E4FB',
+          color: '#45b1ff',
           fontWeight: 'bold' // 修正拼写错误：fontWight → fontWeight
         },
         spin: true
@@ -76,7 +76,7 @@
         font-weight: 600;
 
         &.on {
-          color: #16ce67;
+          color: #2bf69d;
         }
         &.off {
           color: #dae4e5;

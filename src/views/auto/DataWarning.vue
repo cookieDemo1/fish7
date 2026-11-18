@@ -308,7 +308,7 @@
     transition: background 0.3s;
 
     &.checked {
-      background: fade(#00e5e5, 10%);
+      background: fade(#45b1ff, 10%);
     }
     & + .action-item {
       margin-top: 12px;
@@ -336,7 +336,7 @@
         align-items: center;
 
         &.switch-on {
-          background: #16ce67;
+          background: #2bf69d;
           color: #0c0c0c;
         }
         &.switch-off {

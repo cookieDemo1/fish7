@@ -163,6 +163,7 @@
   }
 
   .time-card {
+    margin-top: 20px; // 与弹窗标题之间留出间距
     padding: 0 28px;
     height: 90px;
     background: #414a58;
@@ -214,7 +215,7 @@
             margin-left: 16px;
           }
           &.active {
-            background: #00e4f8;
+            background: #45b1ff;
             color: #000916;
           }
         }

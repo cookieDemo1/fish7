@@ -1,6 +1,7 @@
 import router from './router'
 import NProgress from 'nprogress'
 import '@/style/nprogress.less'
+import i18n from '@/i18n'
 
 // const loginRoutePath = '/login'
 
@@ -13,7 +14,7 @@ router.beforeEach((to, from, next) => {
 
 router.afterEach((to) => {
   if (to.meta.title) {
-    document.title = String(to.meta.title)
+    document.title = i18n.global.t(String(to.meta.title))
   }
 
   NProgress.done() // 完成进度条

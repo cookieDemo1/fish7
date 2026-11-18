@@ -317,10 +317,10 @@
 
           lineStyle: {
             width: 2,
-            color: '#00E4FB' // 浅蓝色
+            color: '#45b1ff' // 浅蓝色
           },
           itemStyle: {
-            color: '#00E4FB'
+            color: '#45b1ff'
           }
         },
         {
@@ -345,10 +345,10 @@
           symbol: 'none',
           lineStyle: {
             width: 2,
-            color: '#16CE67' // 绿色
+            color: '#2bf69d' // 绿色
           },
           itemStyle: {
-            color: '#16CE67'
+            color: '#2bf69d'
           }
         },
         {
@@ -424,7 +424,7 @@
           color: #9ea0a6;
         }
         &.active {
-          background-color: #00e4fb;
+          background-color: #45b1ff;
           color: #0c0c0c;
           .name {
             color: #0c0c0c;

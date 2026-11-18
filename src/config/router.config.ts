@@ -9,6 +9,9 @@ const Inch7Home = () => import('@/views/home/inch7Index.vue')
 
 const Inch10Home = () => import('@/views/home/Inch10Index.vue')
 
+// 21寸新首页
+const Inch21Home = () => import('@/views/home/Inch21Index.vue')
+
 const Data = () => import('@/views/data/index.vue')
 
 const Video = () => import('@/views/video/index.vue')
@@ -75,7 +78,7 @@ const fish10Router: Array<RouteRecordRaw> = [
           active: homeActive,
           menu: true
         },
-        component: Inch10Home
+        component: mode === 'inch21' ? Inch21Home : Inch10Home
       },
       {
         path: '/data',

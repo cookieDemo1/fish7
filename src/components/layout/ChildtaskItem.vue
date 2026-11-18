@@ -135,7 +135,7 @@
           height: 8px;
           border-radius: 50%;
           &.green {
-            background: #16ce67;
+            background: #2bf69d;
           }
           &.red {
             background: #ff5446;
@@ -164,11 +164,11 @@
     right: 24px;
     padding: 0 16px;
     height: 44px;
-    background: fade(#16ce67, 20%);
+    background: fade(#2bf69d, 20%);
     border-radius: 22px;
     font-weight: bold;
     font-size: 18px;
-    color: #16ce67;
+    color: #2bf69d;
 
     display: flex;
     justify-content: center;

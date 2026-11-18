@@ -20,7 +20,7 @@
       return h(LoadingOutlined, {
         style: {
           fontSize: '25px',
-          color: '#00E4FB',
+          color: '#45b1ff',
           fontWeight: 'bold' // 修正拼写错误：fontWight → fontWeight
         },
         spin: true

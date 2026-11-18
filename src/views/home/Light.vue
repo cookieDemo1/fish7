@@ -67,8 +67,8 @@
         box-shadow: 0 0 6px 1px #949ab5;
 
         &.green {
-          background-color: #16ce67;
-          box-shadow: 0 0 6px 1px #16ce67;
+          background-color: #2bf69d;
+          box-shadow: 0 0 6px 1px #2bf69d;
         }
 
         &.yellow {

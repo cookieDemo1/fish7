@@ -140,7 +140,7 @@
       }
 
       &.green {
-        background-color: #16ce67;
+        background-color: #2bf69d;
       }
     }
 
