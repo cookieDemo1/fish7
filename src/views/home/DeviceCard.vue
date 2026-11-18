@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="device-card"
-    :class="{ 'is-on': device.on, 'is-disabled': disabled, 'is-switching': switching }"
-  >
+  <div class="device-card" :class="{ 'is-on': device.on, 'is-switching': switching }">
     <span class="card-edge" aria-hidden="true" />
     <div v-if="device.on" class="on-bottom-glow" aria-hidden="true">
       <i class="glow-ambient" />
@@ -17,7 +14,7 @@
         <span v-if="switching" class="switch-loading" role="status" aria-label="正在切换" />
       </div>
       <div class="top-tags">
-        <span class="mode-badge" :class="modeClass"><i />{{ modeName }}</span>
+        <span v-if="device.mode !== 'DISABLED'" class="mode-badge" :class="modeClass"><i />{{ modeName }}</span>
         <span class="ch-no">DO{{ device.doNum }} · KA{{ device.ka }}</span>
       </div>
     </div>
@@ -58,12 +55,10 @@
 
   const emit = defineEmits(['toggle'])
 
-  const disabled = computed(() => props.device.mode === 'DISABLED')
-
   const modeName = computed(() => {
     if (props.device.mode === 'NO') return '常开 NO'
     if (props.device.mode === 'NC') return '常闭 NC'
-    return '禁用'
+    return ''
   })
 
   const modeClass = computed(() => {
@@ -433,31 +428,5 @@
       height: 20px;
       object-fit: contain;
     }
-  }
-
-  .is-disabled .icon-box {
-    background: var(--disabled-icon-bg);
-    box-shadow: none;
-  }
-
-  .is-disabled .device-icon {
-    opacity: 0.4;
-  }
-
-  .is-disabled .card-name {
-    opacity: 0.6;
-  }
-
-  .is-disabled .card-sub {
-    opacity: 0.5;
-  }
-
-  .is-disabled .toggle {
-    opacity: 0.5;
-  }
-
-  .is-disabled .ch-no {
-    color: var(--ink-3);
-    background: rgba(0, 0, 0, 0.2);
   }
 </style>
