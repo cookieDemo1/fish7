@@ -18,17 +18,27 @@
 <script setup lang="ts">
   import DeviceCardMode3 from './DeviceCardMode3.vue'
   import Light from './Light.vue'
-  let interval: any
   const slicePosition = ref(0)
   const sliderWidth = ref('0px')
   // switch是关键字需要重命名一下
   const { getSwitch, switch: switchState } = use.useMainStateAction('switch')
   getSwitch()
 
-  interval = setInterval(getSwitch, 3000)
+  // 轮询：上一次请求结束（成功/失败/超时）后 3 秒再发下一次
+  let interval: any = null
+  const loopSwitch = async () => {
+    try {
+      await getSwitch()
+    } catch (e) {
+      // 请求失败/超时也继续轮询
+    } finally {
+      interval = setTimeout(loopSwitch, 3000)
+    }
+  }
+  loopSwitch()
 
   onUnmounted(() => {
-    interval && clearInterval(interval)
+    interval && clearTimeout(interval)
   })
 
   const { getSn, sn } = use.useMainStateAction('sn')

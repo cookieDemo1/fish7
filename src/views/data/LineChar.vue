@@ -96,15 +96,22 @@
 
   let type = ''
   let interval = null
+  // 轮询：上一次请求结束（成功/失败/超时）后 10 秒再发下一次
   const startLoop = () => {
-    type ? getChar({ type }) : getChar()
-    interval = setInterval(() => {
-      type ? getChar({ type }) : getChar()
-    }, 10000)
+    const run = async () => {
+      try {
+        type ? await getChar({ type }) : await getChar()
+      } catch (e) {
+        // 请求失败/超时也继续轮询
+      } finally {
+        interval = setTimeout(run, 10000)
+      }
+    }
+    run()
   }
 
   const stopLoop = () => {
-    interval && clearInterval(interval)
+    interval && clearTimeout(interval)
     interval = null
   }
 

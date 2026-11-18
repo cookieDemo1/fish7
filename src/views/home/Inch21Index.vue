@@ -99,10 +99,21 @@
   getSwitch()
   getSn()
 
-  let interval: any
-  interval = setInterval(getSwitch, 3000)
+  // 轮询：上一次请求结束（成功/失败/超时）后 3 秒再发下一次
+  let timer: any = null
+  const loopSwitch = async () => {
+    try {
+      await getSwitch()
+    } catch (e) {
+      // 请求失败/超时也继续轮询
+    } finally {
+      timer = setTimeout(loopSwitch, 3000)
+    }
+  }
+  loopSwitch()
+
   onUnmounted(() => {
-    interval && clearInterval(interval)
+    timer && clearTimeout(timer)
   })
 
   const deviceList = ref<any[]>([])
