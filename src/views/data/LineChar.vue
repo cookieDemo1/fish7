@@ -35,7 +35,7 @@
               <div class="name">
                 {{ $t(option.name) }}
                 {{
-                  i * 3 + index === activeIndex && char?.status === 2 ? `(${$t('Offline')})` : ''
+                  i * 5 + index === activeIndex && char?.status === 2 ? `(${$t('Offline')})` : ''
                 }}
               </div>
             </li>
@@ -137,48 +137,59 @@
   const handleActiveChange = (index: number) => {
     activeIndex.value = index
   }
-  watch(char, (val) => {
-    const { date, sensor_data = { s20b: {} }, status, x, y } = val
-    const { s20b } = sensor_data
 
-    if (Object.keys(s20b).length > 5) {
-      actions.showCursor = true
-    } else {
-      actions.showCursor = false
-    }
+  const { sensorType } = use.useMainStateAction('sensorType')
+
+  const drawIfReady = () => {
+    if (!showChar.value || !char.value) return
+    nextTick(() => {
+      if (!myChart) {
+        myChart = echarts.init(document.getElementById('char'))
+      }
+      draw()
+    })
+  }
+
+  // 图表轮询是否已启动（首次需等 type 确定后再启动）
+  let loopStarted = false
+
+  // 顶部 tabbar：新接口（sensorType）渲染实时数据
+  watch(sensorType, (val) => {
+    const { sensor_data = {} } = val || {}
+    // 排除电表 ele，它不是图表传感器
+    const sensorKeys = Object.keys(sensor_data).filter((k) => k !== 'ele')
+
+    actions.showCursor = sensorKeys.length > 5
 
     options.value.forEach((item) => {
-      item.value =
-        s20b[item.key] !== null && s20b[item.key] !== undefined && s20b[item.key] !== ''
-          ? s20b[item.key]
-          : '--'
-
-      item.show = s20b[item.key] !== null && s20b[item.key] !== undefined
+      const v = sensor_data[item.key]
+      item.value = v !== null && v !== undefined && v !== '' ? v : '--'
+      item.show = v !== null && v !== undefined
     })
 
     const tempOptions = options.value.filter((item) => item.show)
-    // 首次进来时给tpye赋值
+    // 首次进来时给 type 赋值，并启动图表轮询（带上第一个 type）
     if (tempOptions.length > 0 && type === '') {
       type = tempOptions[0].key
+      if (!loopStarted) {
+        loopStarted = true
+        startLoop()
+      }
     }
     options.value = tempOptions
 
-    showChar.value = Object.keys(s20b).length > 0
+    showChar.value = sensorKeys.length > 0
+    drawIfReady()
+  })
 
-    // 显示的时候才去画图，要在下一个nextTich否则#char元素还不存在
-    if (showChar.value) {
-      nextTick(() => {
-        if (!myChart) {
-          myChart = echarts.init(document.getElementById('char'))
-        }
-        draw()
-      })
-    }
+  // 图表数据：原接口（char）
+  watch(char, () => {
+    drawIfReady()
   })
 
   onMounted(() => {
+    // 图表首次请求等待 sensorType 返回确定 type 后启动（在 watch sensorType 中触发）
     stopLoop()
-    startLoop()
   })
 
   // 接下来的使用就跟之前一样，初始化图表，设置配置项

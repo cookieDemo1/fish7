@@ -14,11 +14,30 @@
   import LineChar from './LineChar.vue'
 
   const { char, getChar, loading } = use.useMainStateAction('char')
+  const { sensorType, getSensorType } = use.useMainStateAction('sensorType')
+
+  // 轮询传感器类型 + 电表数据：上一次请求结束后 10 秒再发下一次（与图表接口一致）
+  let sensorTimer: any = null
+  const loopSensorType = async () => {
+    try {
+      await getSensorType()
+    } catch (e) {
+      // 请求失败/超时也继续轮询
+    } finally {
+      sensorTimer = setTimeout(loopSensorType, 10000)
+    }
+  }
+  loopSensorType()
+  onUnmounted(() => {
+    sensorTimer && clearTimeout(sensorTimer)
+  })
+
+  // 电表数据：新接口 sensor_data.ele
   const meter = ref(null)
   watch(
-    char,
+    sensorType,
     (val) => {
-      const { date, sensor_data = { s20b: {} }, status, x, y } = val || {}
+      const { sensor_data = {} } = val || {}
       const { ele } = sensor_data
       if (ele) {
         meter.value = ele

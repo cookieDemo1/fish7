@@ -83,6 +83,11 @@ export const requestApi = {
   cameraControl: {
     url: ({ mainId, type }) => `/api/red/carme_control?mainId=${mainId}&type=${type}`,
     methods: [POST]
+  },
+  // 传感器类型 + 电表数据
+  sensorType: {
+    url: () => `/api/red/sensor/type`,
+    methods: [GET]
   }
   // taskList: {
   //   url: () => '/api/red/auto/tasks',
