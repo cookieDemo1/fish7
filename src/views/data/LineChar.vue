@@ -96,14 +96,28 @@
 
   let type = ''
   let interval = null
-  // 轮询：上一次请求结束（成功/失败/超时）后 10 秒再发下一次
+  let loopId = 0
+  // 图表请求的取消控制器：切换 tab 时取消上一个 pending 请求
+  let charAbort: AbortController | null = null
+
+  const fetchChar = () => {
+    charAbort?.abort()
+    charAbort = new AbortController()
+    const params: any = type ? { type, signal: charAbort.signal } : { signal: charAbort.signal }
+    return getChar(params)
+  }
+
+  // 轮询：上一次请求结束（成功/失败/超时/被取消）后 10 秒再发下一次
   const startLoop = () => {
+    const id = ++loopId
     const run = async () => {
       try {
-        type ? await getChar({ type }) : await getChar()
+        await fetchChar()
       } catch (e) {
-        // 请求失败/超时也继续轮询
-      } finally {
+        // 请求失败/超时/被取消也继续轮询
+      }
+      // 只有当前代际的轮询才调度下一轮，避免被取消的旧轮询复活
+      if (id === loopId) {
         interval = setTimeout(run, 10000)
       }
     }
@@ -111,6 +125,8 @@
   }
 
   const stopLoop = () => {
+    loopId++
+    charAbort?.abort()
     interval && clearTimeout(interval)
     interval = null
   }
@@ -477,6 +493,8 @@
       background-color: transparent;
       // background-color: rgba(255, 255, 255, 0.2);
       border-radius: 12px;
+      // 加载遮罩不拦截点击，保证接口 pending 时顶部 tab 仍可切换
+      pointer-events: none;
     }
   }
 </style>

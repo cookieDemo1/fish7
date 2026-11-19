@@ -25,6 +25,10 @@ const instance = axios.create({
 
 // 异常拦截器
 const errorHandler = (error: Error) => {
+  // 主动取消的请求不提示错误，直接向上抛出
+  if ((error as any)?.__CANCEL__ || (error as any)?.code === 'ERR_CANCELED') {
+    return Promise.reject(error)
+  }
   if (error.response) {
     if (error.response.status === 401) {
       // store

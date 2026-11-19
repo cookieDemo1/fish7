@@ -108,43 +108,47 @@ type RequestAction = (params?: any) => Promise<BaseResponse>
 type RequestActions = Record<METHODS, (url: RequestURL) => RequestAction>
 const requestActions: RequestActions = {
   GET: (url) => (params) => {
-    const { headers = {}, ...data } = params ?? {}
+    const { headers = {}, signal, ...data } = params ?? {}
     return request({
       url: url(params || {}),
       method: 'GET',
       headers,
-      data
+      data,
+      signal
     })
   },
 
   POST: (url) => (params) => {
-    const { headers = {}, ...data } = params ?? {}
+    const { headers = {}, signal, ...data } = params ?? {}
 
     return request({
       url: url(params || {}),
       method: 'POST',
       headers,
-      data
+      data,
+      signal
     })
   },
 
   PUT: (url) => (params) => {
-    const { headers = {}, ...data } = params ?? {}
+    const { headers = {}, signal, ...data } = params ?? {}
     return request({
       url: url(params || {}),
       method: 'PUT',
       headers,
-      data
+      data,
+      signal
     })
   },
 
   DELETE: (url) => (params) => {
-    const { headers = {}, ...data } = params ?? {}
+    const { headers = {}, signal, ...data } = params ?? {}
     return request({
       url: url(params || {}),
       method: 'DELETE',
       headers,
-      data
+      data,
+      signal
     })
   }
 }
